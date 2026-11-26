@@ -234,7 +234,7 @@ dash.draw('bus', (el) => {
   const rows = ['ev', 'cl', 'itev', 'gc', 'cf', 'itgc'].map((b) => d.rows.find((r) => r.bu === b)).filter(Boolean);
   /* em MTD entra também a meta do mês inteiro: traço tracejado e % da meta do mês no texto */
   const mes = dash.params().periodo === 'mtd';
-  const W = Math.max(300, el.clientWidth || 520), rh = 30, lw = 140, vw = mes ? 260 : 170, H = rows.length * rh + 6;
+  const W = Math.max(300, el.clientWidth || 520), rh = 38, lw = 150, vw = mes ? 270 : 180, H = rows.length * rh + 6;
   const mx = d3.max(rows, (r) => Math.max(r.rec || 0, r.meta || 0, mes ? r.meta_mes || 0 : 0)) || 1;
   const x = d3.scaleLinear().domain([0, mx]).range([0, W - lw - vw]);
   const svg = d3.select(el).append('svg').attr('width', '100%').attr('viewBox', `0 0 ${W} ${H}`).attr('role', 'img').attr('aria-label', 'Receita de cada BU contra a meta');

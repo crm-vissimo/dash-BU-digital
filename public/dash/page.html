@@ -45,6 +45,7 @@
 .sop-meter-row { display: flex; flex-direction: column; gap: 6px; background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: 10px; padding: 12px 14px; }
 .sop-meter { position: relative; min-height: 44px; }
 .sop-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 14px; }
+@media (min-width: 900px) { .sop-2.is-wide { grid-template-columns: minmax(0, 2fr) minmax(360px, 1fr); } }
 .sop-block { display: flex; flex-direction: column; gap: 8px; min-width: 0; background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: 12px; padding: 14px; }
 .sop-chart { position: relative; min-height: 230px; }
 .sop-chart.is-sm { min-height: 180px; }
@@ -153,7 +154,7 @@
         <div class="sop-meter" data-draw="meter" data-source="grupo" data-where="marca=Grupo" data-field="ating" role="img" aria-label="Atingimento da meta de receita"></div>
       </div>
     </div>
-    <div class="sop-2">
+    <div class="sop-2 is-wide">
       <div class="sop-block">
         <h3>Receita de cada BU contra a meta</h3>
         <p class="sop-note">Barra = receita do período; traço = meta. Em Hoje, nos e-commerces Evino e Grand Cru a meta vai só até a hora atual (meta do dia distribuída pela curva por hora das 6 semanas anteriores, somada até agora); nos demais canais é a meta do dia inteiro. Em MTD, o traço tracejado é a meta do mês inteiro, e o segundo percentual é a receita do mês até ontem dividida por ela. Vermelho Evino, bordô Grand Cru.</p>
