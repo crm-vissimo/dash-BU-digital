@@ -232,17 +232,20 @@ dash.draw('bus', (el) => {
   const d = SOP.both(); el.replaceChildren();
   if (d.status !== 'ok') { if (d.status === 'error') SOP.note(el, 'Não carregou.'); return; }
   const rows = ['ev', 'cl', 'itev', 'gc', 'cf', 'itgc'].map((b) => d.rows.find((r) => r.bu === b)).filter(Boolean);
-  const W = Math.max(300, el.clientWidth || 520), rh = 30, lw = 140, vw = 170, H = rows.length * rh + 6;
-  const mx = d3.max(rows, (r) => Math.max(r.rec || 0, r.meta || 0)) || 1;
+  /* em MTD entra também a meta do mês inteiro: traço tracejado e % da meta do mês no texto */
+  const mes = dash.params().periodo === 'mtd';
+  const W = Math.max(300, el.clientWidth || 520), rh = 30, lw = 140, vw = mes ? 260 : 170, H = rows.length * rh + 6;
+  const mx = d3.max(rows, (r) => Math.max(r.rec || 0, r.meta || 0, mes ? r.meta_mes || 0 : 0)) || 1;
   const x = d3.scaleLinear().domain([0, mx]).range([0, W - lw - vw]);
   const svg = d3.select(el).append('svg').attr('width', '100%').attr('viewBox', `0 0 ${W} ${H}`).attr('role', 'img').attr('aria-label', 'Receita de cada BU contra a meta');
   const tip = SOP.tip(el);
   const g = svg.selectAll('g').data(rows).join('g').attr('transform', (_, i) => `translate(0,${i * rh + 3})`);
   g.append('text').attr('x', 0).attr('y', rh / 2 + 1).style('fill', 'var(--color-fg)').text((r) => SOP.BU[r.bu][0]);
   g.append('rect').attr('x', lw).attr('y', 6).attr('height', rh - 14).attr('rx', 3).attr('width', (r) => Math.max(2, x(r.rec || 0))).style('fill', (r) => SOP.BU[r.bu][1])
-    .on('mousemove', (ev, r) => tip(ev, SOP.BU[r.bu][0] + ' · ' + SOP.F(r.rec, 'brl') + ' · meta ' + SOP.F(r.meta, 'brl'))).on('mouseleave', () => tip(null));
+    .on('mousemove', (ev, r) => tip(ev, SOP.BU[r.bu][0] + ' · ' + SOP.F(r.rec, 'brl') + ' · meta ' + SOP.F(r.meta, 'brl') + (mes ? ' · meta do mês ' + SOP.F(r.meta_mes, 'brl') : ''))).on('mouseleave', () => tip(null));
+  if (mes) g.filter((r) => r.meta_mes != null).append('line').attr('x1', (r) => lw + x(r.meta_mes)).attr('x2', (r) => lw + x(r.meta_mes)).attr('y1', 2).attr('y2', rh - 4).style('stroke', 'var(--color-fg-muted)').style('stroke-width', 2).style('stroke-dasharray', '3 2');
   g.filter((r) => r.meta != null).append('line').attr('x1', (r) => lw + x(r.meta)).attr('x2', (r) => lw + x(r.meta)).attr('y1', 2).attr('y2', rh - 4).style('stroke', 'var(--color-fg)').style('stroke-width', 2);
-  g.append('text').attr('x', W - vw + 8).attr('y', rh / 2 + 1).style('fill', 'var(--color-fg)').text((r) => SOP.F(r.rec, 'brlc') + (r.ating != null ? ' · ' + SOP.F(r.ating, 'pct') : ''));
+  g.append('text').attr('x', W - vw + 8).attr('y', rh / 2 + 1).style('fill', 'var(--color-fg)').text((r) => SOP.F(r.rec, 'brlc') + (r.ating != null ? ' · ' + SOP.F(r.ating, 'pct') : '') + (mes && r.ating_mes != null ? ' · ' + SOP.F(r.ating_mes, 'pct') + ' do mês' : ''));
 });
 
 /* participação de cada BU na receita (rosca) */

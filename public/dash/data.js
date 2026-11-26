@@ -552,6 +552,7 @@ dash.calc('k_ev', {
     const p = ev_ped[0]; if (!p) return [];
     const S = (rows, k, f) => rows.filter(f || (() => true)).reduce((a, r) => a + (+r[k] || 0), 0);
     const inP = (r) => r.data >= p.ini && r.data <= p.fim;
+    const inM = (r) => r.data.slice(0, 7) === p.fim.slice(0, 7);
     const ok = (r) => r.payment_method !== 'sac' && r.marketplace_provider !== 'vivino';
     const bt = (r) => +r.is_bottle === 1;
     const k = ev_kpi.filter(ok), y = ev_yoy.filter(ok);
@@ -560,14 +561,16 @@ dash.calc('k_ev', {
     const desc = S(k, 'desc') - S(ev_tv, 'desc'), bruto = S(k, 'bruto') - S(ev_tv, 'bruto');
     const yo = S(y, 'rec') + S(y, 'frete') - S(ev_tv_yoy, 'rec') - S(ev_tv_yoy, 'frete');
     const meta = S(m_ev.filter(inP), 'ecommEV_rev_plan');
-    const ev = { bu: 'ev', rec, meta: meta || null, ating: meta ? rec / meta : null, rec_yoy: yo || null, yoy: yo ? rec / yo - 1 : null, pedidos: p.pedidos || null, ticket: p.pedidos ? rec / p.pedidos : null, vol, pm: vol ? rec / vol : null, cm2, cm2_pct: ptp ? cm2 / ptp : null, cogs_med: vol ? cogs / vol : null, markup: cogs ? rec / cogs : null, cogs_pct: rec ? cogs / rec : null, desc_pct: bruto ? desc / bruto : null, cm2_plan: null, cm2pos_plan: null };
+    const mmes = S(m_ev.filter(inM), 'ecommEV_rev_plan');
+    const ev = { bu: 'ev', rec, meta: meta || null, ating: meta ? rec / meta : null, meta_mes: mmes || null, ating_mes: mmes ? rec / mmes : null, rec_yoy: yo || null, yoy: yo ? rec / yo - 1 : null, pedidos: p.pedidos || null, ticket: p.pedidos ? rec / p.pedidos : null, vol, pm: vol ? rec / vol : null, cm2, cm2_pct: ptp ? cm2 / ptp : null, cogs_med: vol ? cogs / vol : null, markup: cogs ? rec / cogs : null, cogs_pct: rec ? cogs / rec : null, desc_pct: bruto ? desc / bruto : null, cm2_plan: null, cm2pos_plan: null };
     const okI = (r) => !['new', 'payment_review', 'canceled'].includes(r.state);
     const ik = itev_kpi.filter(okI), iy = itev_yoy.filter(okI);
     const iptp = S(ik, 'rec'), irec = iptp + S(ik, 'frete'), ivol = S(ik, 'qtd'), isg = S(ik, 'qtd', (r) => +r.is_bundle_product === 0), icm2 = S(ik, 'cm2'), icogs = S(ik, 'cogs'); const iped = itev_ped[0] ? itev_ped[0].pedidos : null;
     const iyo = S(iy, 'rec') + S(iy, 'frete');
     const mi = m_itev.filter(inP), imeta = S(mi, 'ItauShopEV_rev_plan');
     const w = (key) => { const d = mi.filter((r) => r[key] != null && r.ItauShopEV_rev_plan); const t = S(d, 'ItauShopEV_rev_plan'); return t ? d.reduce((a, r) => a + r[key] * r.ItauShopEV_rev_plan, 0) / t : null; };
-    const it = { bu: 'itev', rec: irec, meta: imeta || null, ating: imeta ? irec / imeta : null, rec_yoy: iyo || null, yoy: iyo ? irec / iyo - 1 : null, pedidos: iped || null, ticket: iped ? irec / iped : null, vol: ivol, single_pct: ivol ? isg / ivol : null, pm: ivol ? irec / ivol : null, cm2: icm2, cm2_pct: irec ? icm2 / irec : null, cm2pos_pct: irec ? icm2 / irec - 0.10 : null, cogs_med: ivol ? icogs / ivol : null, markup: icogs ? irec / icogs : null, desc_pct: null, cm2_plan: w('ItauShopEV_cm2_plan'), cm2pos_plan: w('ItauShopEV_cm2poscomissao_plan') };
+    const imes = S(m_itev.filter(inM), 'ItauShopEV_rev_plan');
+    const it = { bu: 'itev', rec: irec, meta: imeta || null, ating: imeta ? irec / imeta : null, meta_mes: imes || null, ating_mes: imes ? irec / imes : null, rec_yoy: iyo || null, yoy: iyo ? irec / iyo - 1 : null, pedidos: iped || null, ticket: iped ? irec / iped : null, vol: ivol, single_pct: ivol ? isg / ivol : null, pm: ivol ? irec / ivol : null, cm2: icm2, cm2_pct: irec ? icm2 / irec : null, cm2pos_pct: irec ? icm2 / irec - 0.10 : null, cogs_med: ivol ? icogs / ivol : null, markup: icogs ? irec / icogs : null, desc_pct: null, cm2_plan: w('ItauShopEV_cm2_plan'), cm2pos_plan: w('ItauShopEV_cm2poscomissao_plan') };
     return [HM(ev, s_ev), HM(it, s_itev)];
   },
 });
@@ -581,6 +584,8 @@ dash.calc('k_gc', {
     const p = ev_ped[0]; if (!p) return [];
     const S = (rows, k, f) => rows.filter(f || (() => true)).reduce((a, r) => a + (+r[k] || 0), 0);
     const inP = (r) => r.data >= p.ini && r.data <= p.fim;
+    const inM = (r) => r.data.slice(0, 7) === p.fim.slice(0, 7);
+    const MES = (o, b) => { if (!o) return o; const mm = S(b.m.filter(inM), b.mk); o.meta_mes = mm || null; o.ating_mes = mm && o.rec != null ? o.rec / mm : null; return o; };
     const BU = [
       { bu: 'gc', ch: 'GrandCru - E-commerce', ped: null, m: m_gc, mk: 'ecommGC_rGC_plan', mp: 'ecommGC_orders_plan' },
       { bu: 'itgc', ch: 'Itaú - E-commerce', ped: null, m: m_itgc, mk: 'ItauShopGC_rev_plan', mp: 'ItauShopGC_orders_plan' },
@@ -589,7 +594,7 @@ dash.calc('k_gc', {
     ];
     const gt = gce.find((r) => r.gran === 'total');
     const SR = { gc: s_gc, cl: s_cl, cf: s_cf, itgc: s_itgc };
-    return BU.map((b) => HM((() => {
+    return BU.map((b) => HM(MES((() => {
       if (b.bu === 'gc' || b.bu === 'itgc') {
         const g = b.bu === 'gc' ? gt : itgc.find((r) => r.gran === 'total');
         const mm = b.m.filter(inP), meta = S(mm, b.mk), mped = S(mm, b.mp);
@@ -604,7 +609,7 @@ dash.calc('k_gc', {
       const mm = b.m.filter(inP), meta = S(mm, b.mk), mped = S(mm, b.mp);
       const ped = b.ped && b.ped[0] ? b.ped[0].pedidos : null;
       return { bu: b.bu, rec, meta: meta || null, ating: meta ? rec / meta : null, rec_yoy: yo || null, yoy: yo ? rec / yo - 1 : null, pedidos: ped, meta_pedidos: mped || null, ticket: ped ? rec / ped : null, vol, pm: vol ? rec / vol : null, desc_pct: S(k, 'bruto') ? S(k, 'desc') / S(k, 'bruto') : null };
-    })(), SR[b.bu]));
+    })(), b), SR[b.bu]));
   },
 });
 
