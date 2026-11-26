@@ -1333,5 +1333,445 @@
    "range": "'Acompanhamento Categorias'!A5:H400",
    "spreadsheetId": "{{plano_id}}"
   }
+ },
+ "ev_kpi_m": {
+  "title": "E-commerce Evino: vendas (mês até ontem)",
+  "tool": "query_dataset",
+  "args": {
+   "dataset": "vw_ev_fact_order_item",
+   "filters": [
+    {
+     "column": "created_at_datetime",
+     "op": "gte",
+     "value": "{{ini_m}}"
+    },
+    {
+     "column": "created_at_datetime",
+     "op": "lte",
+     "value": "{{fim_m}}"
+    },
+    {
+     "column": "is_solid",
+     "op": "eq",
+     "value": "1"
+    },
+    {
+     "column": "is_paid",
+     "op": "in",
+     "value": "(1)"
+    },
+    {
+     "column": "order_increment_id",
+     "op": "like",
+     "value": "BR2*"
+    }
+   ],
+   "limit": 1000,
+   "select": [
+    "payment_method",
+    "is_paid",
+    "marketplace_provider",
+    "is_bottle",
+    "rec:price_to_pay.sum()",
+    "frete:item_shipping_amount.sum()",
+    "cm2:cm2_realized.sum()",
+    "cogs:cogs.sum()",
+    "qtd:qty_ordered.sum()",
+    "desc:discount_amount.sum()",
+    "bruto:row_total.sum()"
+   ]
+  }
+ },
+ "ev_tv_m": {
+  "title": "E-commerce Evino: televendas (mês até ontem)",
+  "tool": "query_dataset",
+  "args": {
+   "dataset": "vw_ev_fact_order_item",
+   "filters": [
+    {
+     "column": "created_at_datetime",
+     "op": "gte",
+     "value": "{{ini_m}}"
+    },
+    {
+     "column": "created_at_datetime",
+     "op": "lte",
+     "value": "{{fim_m}}"
+    },
+    {
+     "column": "is_solid",
+     "op": "eq",
+     "value": "1"
+    },
+    {
+     "column": "is_paid",
+     "op": "in",
+     "value": "(1)"
+    },
+    {
+     "column": "order_increment_id",
+     "op": "like",
+     "value": "BR2*"
+    },
+    {
+     "column": "voucher_code",
+     "op": "ilike",
+     "value": "TV*"
+    }
+   ],
+   "limit": 1000,
+   "select": [
+    "payment_method",
+    "is_paid",
+    "is_bottle",
+    "rec:price_to_pay.sum()",
+    "frete:item_shipping_amount.sum()",
+    "cm2:cm2_realized.sum()",
+    "cogs:cogs.sum()",
+    "qtd:qty_ordered.sum()",
+    "desc:discount_amount.sum()",
+    "bruto:row_total.sum()"
+   ]
+  }
+ },
+ "ev_ped_m": {
+  "title": "E-commerce Evino: pedidos (mês até ontem)",
+  "tool": "query_dataset",
+  "args": {
+   "dataset": "vw_ev_fact_order_item",
+   "filters": [
+    {
+     "column": "created_at_datetime",
+     "op": "gte",
+     "value": "{{ini_m}}"
+    },
+    {
+     "column": "created_at_datetime",
+     "op": "lte",
+     "value": "{{fim_m}}"
+    },
+    {
+     "column": "is_solid",
+     "op": "eq",
+     "value": "1"
+    },
+    {
+     "column": "is_paid",
+     "op": "in",
+     "value": "(1)"
+    },
+    {
+     "column": "order_increment_id",
+     "op": "like",
+     "value": "BR2*"
+    }
+   ],
+   "limit": 1,
+   "order": "n.desc",
+   "select": [
+    "order_increment_id",
+    "n:sku.count()"
+   ]
+  }
+ },
+ "itev_kpi_m": {
+  "title": "Itaú Shop Evino: vendas (mês até ontem)",
+  "tool": "query_dataset",
+  "args": {
+   "dataset": "vw_ev_fact_order_item",
+   "filters": [
+    {
+     "column": "created_at_datetime",
+     "op": "gte",
+     "value": "{{ini_m}}"
+    },
+    {
+     "column": "created_at_datetime",
+     "op": "lte",
+     "value": "{{fim_m}}"
+    },
+    {
+     "column": "is_paid",
+     "op": "in",
+     "value": "(0,1)"
+    },
+    {
+     "column": "order_increment_id",
+     "op": "like",
+     "value": "BRI*"
+    }
+   ],
+   "limit": 1000,
+   "select": [
+    "state",
+    "is_bottle",
+    "is_bundle_product",
+    "rec:price_to_pay.sum()",
+    "frete:item_shipping_amount.sum()",
+    "cm2:cm2_realized.sum()",
+    "cogs:cogs.sum()",
+    "qtd:qty_ordered.sum()"
+   ]
+  }
+ },
+ "itev_ped_m": {
+  "title": "Itaú Shop Evino: pedidos (mês até ontem)",
+  "tool": "query_dataset",
+  "args": {
+   "dataset": "vw_ev_fact_order_item",
+   "filters": [
+    {
+     "column": "created_at_datetime",
+     "op": "gte",
+     "value": "{{ini_m}}"
+    },
+    {
+     "column": "created_at_datetime",
+     "op": "lte",
+     "value": "{{fim_m}}"
+    },
+    {
+     "column": "is_paid",
+     "op": "in",
+     "value": "(0,1)"
+    },
+    {
+     "column": "order_increment_id",
+     "op": "like",
+     "value": "BRI*"
+    },
+    {
+     "column": "state",
+     "op": "neq",
+     "value": "new"
+    },
+    {
+     "column": "state",
+     "op": "neq",
+     "value": "canceled"
+    },
+    {
+     "column": "state",
+     "op": "neq",
+     "value": "payment_review"
+    }
+   ],
+   "limit": 1,
+   "order": "n.desc",
+   "select": [
+    "order_increment_id",
+    "n:sku.count()"
+   ]
+  }
+ },
+ "gc_kpi_m": {
+  "title": "Lojas Grand Cru: vendas (mês até ontem)",
+  "tool": "query_dataset",
+  "args": {
+   "dataset": "vw_gc_fact_order_item",
+   "filters": [
+    {
+     "column": "created_at_datetime",
+     "op": "gte",
+     "value": "{{ini_m}}"
+    },
+    {
+     "column": "created_at_datetime",
+     "op": "lte",
+     "value": "{{fim_m}}"
+    },
+    {
+     "column": "is_flash_paid",
+     "op": "eq",
+     "value": "1"
+    }
+   ],
+   "limit": 1000,
+   "select": [
+    "consolidated_store",
+    "sales_channel",
+    "assinatura_plano",
+    "is_bottle",
+    "status",
+    "rec:price_to_pay.sum()",
+    "frete:item_shipping_amount.sum()",
+    "qtd:item_amount.sum()",
+    "desc:discount_amount.sum()",
+    "bruto:subtotal.sum()"
+   ]
+  }
+ },
+ "gce_m": {
+  "title": "E-commerce Grand Cru: pedidos e cupom Itaú (mês até ontem)",
+  "tool": "query_dataset",
+  "args": {
+   "dataset": "vw_gc_fact_order_item",
+   "filters": [
+    {
+     "column": "created_at_datetime",
+     "op": "gte",
+     "value": "{{ini_m}}"
+    },
+    {
+     "column": "created_at_datetime",
+     "op": "lte",
+     "value": "{{fim_m}}"
+    },
+    {
+     "column": "is_flash_paid",
+     "op": "eq",
+     "value": "1"
+    },
+    {
+     "column": "business_sales_channel",
+     "op": "eq",
+     "value": "Ecomm GC"
+    }
+   ],
+   "limit": 1000,
+   "order": "order_increment_id.asc",
+   "select": [
+    "order_increment_id",
+    "fk_customer",
+    "coupon_rule_name",
+    "is_bottle",
+    "ts:created_at_datetime.min()",
+    "rec:price_to_pay.sum()",
+    "frete:item_shipping_amount.sum()",
+    "qtd:item_amount.sum()",
+    "desc:discount_amount.sum()",
+    "bruto:subtotal.sum()"
+   ]
+  }
+ },
+ "cl_ped_m": {
+  "title": "Clube Evino: pedidos (mês até ontem)",
+  "tool": "query_dataset",
+  "args": {
+   "dataset": "vw_gc_fact_order_item",
+   "filters": [
+    {
+     "column": "created_at_datetime",
+     "op": "gte",
+     "value": "{{ini_m}}"
+    },
+    {
+     "column": "created_at_datetime",
+     "op": "lte",
+     "value": "{{fim_m}}"
+    },
+    {
+     "column": "is_flash_paid",
+     "op": "eq",
+     "value": "1"
+    },
+    {
+     "column": "consolidated_store",
+     "op": "eq",
+     "value": "Clube Evino"
+    },
+    {
+     "column": "status",
+     "op": "neq",
+     "value": "signature_created"
+    }
+   ],
+   "limit": 1,
+   "order": "n.desc",
+   "select": [
+    "order_increment_id",
+    "n:sku.count()"
+   ]
+  }
+ },
+ "cf_ord_m": {
+  "title": "Confraria: pedidos por plano (mês até ontem)",
+  "tool": "query_dataset",
+  "args": {
+   "dataset": "vw_gc_fact_order_item",
+   "filters": [
+    {
+     "column": "created_at_datetime",
+     "op": "gte",
+     "value": "{{ini_m}}"
+    },
+    {
+     "column": "created_at_datetime",
+     "op": "lte",
+     "value": "{{fim_m}}"
+    },
+    {
+     "column": "is_flash_paid",
+     "op": "eq",
+     "value": "1"
+    },
+    {
+     "column": "consolidated_store",
+     "op": "eq",
+     "value": "Confraria"
+    }
+   ],
+   "limit": 1000,
+   "order": "order_increment_id.asc",
+   "select": [
+    "order_increment_id",
+    "assinatura_plano",
+    "assinatura_periodicidade",
+    "status",
+    "is_bottle",
+    "rec:price_to_pay.sum()",
+    "frete:item_shipping_amount.sum()",
+    "qtd:item_amount.sum()",
+    "ts:created_at_datetime.min()"
+   ]
+  }
+ },
+ "itgc_m": {
+  "title": "Itaú Shop Grand Cru: pedidos e cupom (mês até ontem)",
+  "tool": "query_dataset",
+  "args": {
+   "dataset": "vw_gc_fact_order_item",
+   "filters": [
+    {
+     "column": "created_at_datetime",
+     "op": "gte",
+     "value": "{{ini_m}}"
+    },
+    {
+     "column": "created_at_datetime",
+     "op": "lte",
+     "value": "{{fim_m}}"
+    },
+    {
+     "column": "is_flash_paid",
+     "op": "eq",
+     "value": "1"
+    },
+    {
+     "column": "consolidated_store",
+     "op": "eq",
+     "value": "GrandCru"
+    },
+    {
+     "column": "payment_method",
+     "op": "eq",
+     "value": "itau_payment"
+    }
+   ],
+   "limit": 1000,
+   "order": "order_increment_id.asc",
+   "select": [
+    "order_increment_id",
+    "sku",
+    "fk_customer",
+    "is_bottle",
+    "ts:created_at_datetime.min()",
+    "d:discount_amount.sum()",
+    "q:item_amount.sum()",
+    "p:price_to_pay.sum()",
+    "f:item_shipping_amount.sum()",
+    "sc:total_store_credit.max()"
+   ]
+  }
  }
 }

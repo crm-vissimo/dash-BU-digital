@@ -17,7 +17,8 @@ SOP.range = (per) => {
   let ini = per === 'hoje' || per === 'ontem' ? fim : fim.slice(0, 8) + '01';
   let fimP = fim;
   if (per === 'lm') { const m1 = t.slice(0, 8) + '01'; fimP = add(m1, -1); ini = fimP.slice(0, 8) + '01'; }
-  return { periodo: per, ini, fim: fimP, fim1: add(fimP, 1), ini_yoy: ly(ini), fim_yoy: ly(fimP), pago_in: per === 'hoje' ? '(0,1)' : '(1)', plano_id: SOP.plano(fimP.slice(0, 7)) };
+  /* ini_m/fim_m: do dia 1 do mês até ontem (fontes "_m", só usadas em Hoje para o mês até agora) */
+  return { periodo: per, ini, fim: fimP, fim1: add(fimP, 1), ini_yoy: ly(ini), fim_yoy: ly(fimP), pago_in: per === 'hoje' ? '(0,1)' : '(1)', plano_id: SOP.plano(fimP.slice(0, 7)), ini_m: t.slice(0, 8) + '01', fim_m: ont };
 };
 {
   const cur = dash.params().periodo;
@@ -248,9 +249,47 @@ dash.draw('bus', (el) => {
   g.append('text').attr('x', W - vw + 8).attr('y', rh / 2 + 1).style('fill', 'var(--color-fg)').text((r) => SOP.F(r.rec, 'brlc') + (r.ating != null ? ' · ' + SOP.F(r.ating, 'pct') : '') + (mes && r.ating_mes != null ? ' · ' + SOP.F(r.ating_mes, 'pct') + ' do mês' : ''));
 });
 
-/* participação de cada BU na receita (rosca) */
+/* Hoje: receita do mês até agora (dia 1 até ontem + hoje até a última atualização) contra a meta do mês inteiro */
+SOP.mesHoje = (el) => {
+  const d = SOP.both();
+  if (d.status !== 'ok') { if (d.status === 'error') SOP.note(el, 'Não carregou.'); return; }
+  let prev = [];
+  if (SOP.today().slice(8, 10) !== '01') {
+    const a = dash.data('k_ev_m'), b = dash.data('k_gc_m');
+    const st = a.status !== 'ok' ? a.status : b.status;
+    if (st !== 'ok') { SOP.note(el, st === 'error' ? 'Não carregou o mês até ontem.' : 'Carregando o mês até ontem…'); return; }
+    prev = a.data.concat(b.data);
+  }
+  const rows = ['ev', 'cl', 'itev', 'gc', 'cf', 'itgc'].map((bu) => {
+    const h = d.rows.find((r) => r.bu === bu); if (!h) return null;
+    const p = prev.find((r) => r.bu === bu);
+    const rec = (h.rec || 0) + (p ? p.rec || 0 : 0), meta = h.meta_mes;
+    return { bu, rec, meta, ating: meta ? rec / meta : null };
+  }).filter(Boolean);
+  const W = Math.max(280, el.clientWidth || 400), rh = 46, H = rows.length * rh + 4;
+  const mx = d3.max(rows, (r) => Math.max(r.rec || 0, r.meta || 0)) || 1;
+  const x = d3.scaleLinear().domain([0, mx]).range([0, W - 4]);
+  const svg = d3.select(el).append('svg').attr('width', '100%').attr('viewBox', `0 0 ${W} ${H}`).attr('role', 'img').attr('aria-label', 'Receita do mês até agora contra a meta do mês');
+  const tip = SOP.tip(el);
+  const g = svg.selectAll('g').data(rows).join('g').attr('transform', (_, i) => `translate(0,${i * rh})`);
+  g.append('text').attr('x', 0).attr('y', 14).style('fill', 'var(--color-fg)').text((r) => SOP.BU[r.bu][0]);
+  g.append('text').attr('x', W - 2).attr('y', 14).attr('text-anchor', 'end').style('fill', 'var(--color-fg)').text((r) => SOP.F(r.rec, 'brlc') + (r.ating != null ? ' · ' + SOP.F(r.ating, 'pct') : ''));
+  g.append('rect').attr('x', 0).attr('y', 22).attr('height', 14).attr('rx', 3).attr('width', (r) => Math.max(2, x(r.rec || 0))).style('fill', (r) => SOP.BU[r.bu][1])
+    .on('mousemove', (ev, r) => tip(ev, SOP.BU[r.bu][0] + ' · mês até agora ' + SOP.F(r.rec, 'brl') + ' · meta do mês ' + SOP.F(r.meta, 'brl'))).on('mouseleave', () => tip(null));
+  g.filter((r) => r.meta != null).append('line').attr('x1', (r) => x(r.meta)).attr('x2', (r) => x(r.meta)).attr('y1', 18).attr('y2', 40).style('stroke', 'var(--color-fg)').style('stroke-width', 2);
+};
+
+/* participação de cada BU na receita (rosca); em Hoje, no lugar dela, o mês até agora contra a meta do mês */
 dash.draw('mix', (el) => {
-  const d = SOP.both(); el.replaceChildren();
+  const hoje = dash.params().periodo === 'hoje';
+  const blk = el.closest('.sop-block');
+  if (blk) {
+    blk.querySelector('h3').textContent = hoje ? 'Receita do mês até agora contra a meta do mês' : 'Participação de cada BU na receita do grupo';
+    blk.querySelector('.sop-note').textContent = hoje ? 'Barra = receita do dia 1 até a última atualização de hoje (dias anteriores: pedidos pagos; hoje: mesmo critério do Hoje); traço = meta do mês inteiro. O percentual é a receita do mês até agora dividida pela meta do mês.' : 'Fatia de cada BU na receita total do período.';
+  }
+  el.replaceChildren();
+  if (hoje) { SOP.mesHoje(el); return; }
+  const d = SOP.both();
   if (d.status !== 'ok') { if (d.status === 'error') SOP.note(el, 'Não carregou.'); return; }
   const OP = { ev: 1, cl: 0.7, itev: 0.45, gc: 1, cf: 0.7, itgc: 0.45 };
   const rows = ['ev', 'cl', 'itev', 'gc', 'cf', 'itgc'].map((b) => d.rows.find((r) => r.bu === b)).filter((r) => r && r.rec > 0);

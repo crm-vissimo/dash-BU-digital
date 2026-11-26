@@ -8,7 +8,7 @@
     const PAGES = async (first, a, max) => { const out = first.slice(); let last = first, off = 0; const lim = a.limit || 1000; while (last.length === lim && off + lim < (max || 20000)) { off += lim; last = R(await call('query_dataset', Object.assign({}, a, { offset: off }))); out.push(...last); } return { rows: out, cut: last.length === lim }; }; é trocado pelos auxiliares de leitura no build. */
 
 /* ---------- e-commerce Evino: em Hoje, boleto condition ---------- */
-['ev_kpi', 'ev_tv'].forEach((id) => dash.loader(id, {
+['ev_kpi', 'ev_tv', 'ev_kpi_m', 'ev_tv_m'].forEach((id) => dash.loader(id, {
   description: 'Linhas agregadas por meio de pagamento (todas as páginas), com as datas do período. Em Hoje (is_paid 0 ou 1): valores e quantidades de boleto não pago × 0,65 e de PIX não pago × 0,75; nos demais períodos, só pedidos pagos, sem fator.',
   fn: async ({ answer, args, call }) => {
     const T = (a) => a == null ? '' : typeof a === 'string' ? a : Array.isArray(a) ? a.map(T).join('\n') : Array.isArray(a.content) ? a.content.filter((b) => b.type === 'text').map((b) => b.text).join('\n') : a.result != null ? T(a.result) : JSON.stringify(a);
@@ -27,7 +27,7 @@
 }));
 
 /* ---------- vendas agregadas: linhas como vieram, com o período ---------- */
-['ev_yoy', 'ev_tv_yoy', 'itev_kpi', 'itev_yoy', 'gc_kpi', 'gc_yoy'].forEach((id) => dash.loader(id, {
+['ev_yoy', 'ev_tv_yoy', 'itev_kpi', 'itev_yoy', 'gc_kpi', 'gc_yoy', 'itev_kpi_m', 'gc_kpi_m'].forEach((id) => dash.loader(id, {
   description: 'Linhas agregadas do query_dataset (todas as páginas), cada uma com as datas do período.',
   fn: async ({ answer, args, call }) => {
     const T = (a) => a == null ? '' : typeof a === 'string' ? a : Array.isArray(a) ? a.map(T).join('\n') : Array.isArray(a.content) ? a.content.filter((b) => b.type === 'text').map((b) => b.text).join('\n') : a.result != null ? T(a.result) : JSON.stringify(a);
@@ -44,7 +44,7 @@
 }));
 
 /* ---------- pedidos Evino: pedidos distintos no Magento ---------- */
-dash.loader('ev_ped', {
+['ev_ped', 'ev_ped_m'].forEach((id) => dash.loader(id, {
   description: 'Pedidos distintos: uma contagem por dia (o query_dataset agrupa por pedido e informa quantos grupos existem), menos os pedidos com cupom de televendas (TV…). Em Hoje, lê os pedidos com meio de pagamento e status e pesa boleto não pago × 0,65 e PIX não pago × 0,75. Acima de 62 dias a contagem passa do limite da base e fica vazia (sem dado); se a contagem falhar, o período continua e só os pedidos ficam sem dado.',
   fn: async ({ answer, args, call }) => {
     const T = (a) => a == null ? '' : typeof a === 'string' ? a : Array.isArray(a) ? a.map(T).join('\n') : Array.isArray(a.content) ? a.content.filter((b) => b.type === 'text').map((b) => b.text).join('\n') : a.result != null ? T(a.result) : JSON.stringify(a);
@@ -74,10 +74,10 @@ dash.loader('ev_ped', {
     return out(res.some((x) => x == null) ? null : res.reduce((x, y) => x + y, 0));
     } catch (e) { return out(null); }
   },
-});
+}));
 
 /* ---------- pedidos Grand Cru: pedidos distintos, mês a mês em janelas longas ---------- */
-['cl_ped', 'itev_ped'].forEach((id) => dash.loader(id, {
+['cl_ped', 'itev_ped', 'cl_ped_m', 'itev_ped_m'].forEach((id) => dash.loader(id, {
   description: 'Pedidos distintos: o query_dataset agrupa por pedido e informa quantos grupos existem; em janela de mais de 31 dias conta mês a mês. Se a contagem for interrompida, o valor fica vazio (sem dado).',
   fn: async ({ answer, args, call }) => {
     const T = (a) => a == null ? '' : typeof a === 'string' ? a : Array.isArray(a) ? a.map(T).join('\n') : Array.isArray(a.content) ? a.content.filter((b) => b.type === 'text').map((b) => b.text).join('\n') : a.result != null ? T(a.result) : JSON.stringify(a);
@@ -202,7 +202,7 @@ dash.loader('itev_serie', {
 });
 
 /* ---------- E-commerce Grand Cru: Ecomm GC + Concierge, com o cupom Itaú ---------- */
-dash.loader('gce', {
+['gce', 'gce_m'].forEach((id) => dash.loader(id, {
   description: 'Duas pernas, dia a dia, todas as páginas: Ecomm GC (business_sales_channel = Ecomm GC) e Concierge (Shipping from CD com seller_code 9980081926 ou 9980089565), pedidos pagos. Por pedido: receita Magento = Σ (price_to_pay + frete); pedido Itaú = qualquer regra de cupom com "Itaú"/"Itau". Receita faturada = Σ receita Magento; parte do Itaú = R$ 200 × pedidos Itaú; receita total = faturada + parte do Itaú; com cupom Itaú = receita Magento dos pedidos Itaú + parte do Itaú; sem cupom Itaú = receita Magento dos demais; peso = com cupom ÷ total. Clientes = fk_customer distintos (sem cliente, o pedido conta como um). Uma linha por dia (por hora em Hoje e Ontem), os dias que faltam no mês (vazios, para a meta), a receita total do mesmo dia do ano anterior e uma linha de total do período.',
   fn: async ({ args, call }) => {
     const T = (a) => a == null ? '' : typeof a === 'string' ? a : Array.isArray(a) ? a.map(T).join('\n') : Array.isArray(a.content) ? a.content.filter((b) => b.type === 'text').map((b) => b.text).join('\n') : a.result != null ? T(a.result) : JSON.stringify(a);
@@ -236,9 +236,9 @@ dash.loader('gce', {
     rows.push(Object.assign({ gran: 'total', t: ini + '/' + fim, ini, fim }, agg(all), { rec_ly: lyp }));
     return { columns: Object.keys(rows[rows.length - 1]), rows };
   },
-});
+}));
 
-dash.loader('itgc', {
+['itgc', 'itgc_m'].forEach((id) => dash.loader(id, {
   description: 'Dia a dia, todas as páginas: pedidos pagos da loja GrandCru com itau_payment. Por pedido: desconto, garrafas, produtos (price_to_pay) e frete somados por SKU, crédito de loja = máximo do pedido. Cupom pelo desconto do pedido: R$ 70 (±0,50) reembolso Itaú R$ 38,50; R$ 45 (±0,50) reembolso R$ 13,50; outro valor = sem cupom. Receita faturada = produtos + frete + crédito; receita total = faturada + reembolso. Uma linha por dia (por hora em Hoje e Ontem), os dias que faltam no mês (vazios, para a meta), a receita total do mesmo dia do ano anterior, uma linha de total e uma linha por grupo de cupom.',
   fn: async ({ args, call }) => {
     const T = (a) => a == null ? '' : typeof a === 'string' ? a : Array.isArray(a) ? a.map(T).join('\n') : Array.isArray(a.content) ? a.content.filter((b) => b.type === 'text').map((b) => b.text).join('\n') : a.result != null ? T(a.result) : JSON.stringify(a);
@@ -277,7 +277,7 @@ dash.loader('itgc', {
     rows.push({ gran: 'grupo', t: 'total', grupo: 'Receita do canal', sub: 'pedidos + reembolso', pedidos: tot.pedidos, rec_fat: tot.rec_fat, reemb: tot.reemb, rec: tot.rec, share: tot.rec ? 1 : null, ticket: tot.pedidos ? tot.rec / tot.pedidos : null, nivel: 'total' });
     return { columns: [...new Set(rows.flatMap((r) => Object.keys(r)))], rows };
   },
-});
+}));
 
 dash.loader('itgc_sku', {
   description: 'Todas as páginas por SKU; os 12 de maior receita (price_to_pay + frete, sem o reembolso do Itaú, que é do pedido), com o nome de vw_gc_dim_product. Volume = garrafas (item_amount); PMV = receita ÷ garrafas; desconto total = preço de lista (original_price) − valor pago (price_to_pay), e % = desconto ÷ preço de lista.',
@@ -323,7 +323,7 @@ dash.loader('itgc_sku', {
 }));
 
 /* ---------- Clube Evino: pedidos por plano, dia a dia (ou hora a hora) ---------- */
-['cl_ord', 'cf_ord'].forEach((id) => dash.loader(id, {
+['cl_ord', 'cf_ord', 'cf_ord_m'].forEach((id) => dash.loader(id, {
   description: 'Clube Evino ou Confraria. Uma consulta por dia (todas as páginas), por pedido × plano × status × garrafa; soma por dia (ou por hora, quando o período é um dia) × plano × tipo: novo = compra da assinatura (status signature_created), base = os demais. Pedidos = pedidos distintos; garrafas = itens das linhas de garrafa; rec_mes = receita em valor mensal: na compra da assinatura, plano anual ÷ 12 e semestral ÷ 6; as caixas já são mensais e ficam inteiras. Na Confraria, os planos de crédito (Grand 200/250/500) saem, Reserva soma em Reserva + e Experiência + soma em Experiência; pedidos sem plano ficam de fora. Compra da assinatura do dia que ainda não tem plano na base (o plano chega na carga da noite): o plano sai do SKU do kit da assinatura (evino-clube-go-…, con-reserva-mais-…), numa consulta extra só desses pedidos.',
   fn: async ({ args, call }) => {
     const T = (a) => a == null ? '' : typeof a === 'string' ? a : Array.isArray(a) ? a.map(T).join('\n') : Array.isArray(a.content) ? a.content.filter((b) => b.type === 'text').map((b) => b.text).join('\n') : a.result != null ? T(a.result) : JSON.stringify(a);
@@ -543,7 +543,7 @@ dash.loader('plano_cat', {
 });
 
 /* ================= cálculos ================= */
-dash.calc('k_ev', {
+const K_EV = {
   title: 'KPIs Evino (e-commerce e Itaú Shop)',
   description: 'E-commerce: pedidos BR2… sem SAC, Vivino e televendas (Hoje: solid com boleto não pago a 65% e PIX não pago a 75%; demais: pagos); Itaú Shop: BRI… sem new, payment_review e canceled (todos tratados como pagos), CM2 % = Σ CM2 ÷ receita com frete, CM2 pós-comissão = CM2 − 10 p.p. (comissão de 10%), volume = todos os itens, PMV = receita ÷ itens, ticket = receita ÷ pedidos distintos, volume avulso = itens fora de kit ÷ itens. Receita = price_to_pay + frete; meta = soma da meta diária no período; em Hoje, a meta vai só até a hora atual (soma da meta hora a hora da série do canal, meta do dia × curva das 6 semanas; a hora corrente entra pela fração de minutos já passados) e a do dia inteiro fica em meta_dia.',
   inputs: ['ev_kpi', 'ev_tv', 'ev_yoy', 'ev_tv_yoy', 'ev_ped', 'm_ev', 'itev_kpi', 'itev_yoy', 'm_itev', 'itev_ped', 's_ev', 's_itev'],
@@ -573,9 +573,10 @@ dash.calc('k_ev', {
     const it = { bu: 'itev', rec: irec, meta: imeta || null, ating: imeta ? irec / imeta : null, meta_mes: imes || null, ating_mes: imes ? irec / imes : null, rec_yoy: iyo || null, yoy: iyo ? irec / iyo - 1 : null, pedidos: iped || null, ticket: iped ? irec / iped : null, vol: ivol, single_pct: ivol ? isg / ivol : null, pm: ivol ? irec / ivol : null, cm2: icm2, cm2_pct: irec ? icm2 / irec : null, cm2pos_pct: irec ? icm2 / irec - 0.10 : null, cogs_med: ivol ? icogs / ivol : null, markup: icogs ? irec / icogs : null, desc_pct: null, cm2_plan: w('ItauShopEV_cm2_plan'), cm2pos_plan: w('ItauShopEV_cm2poscomissao_plan') };
     return [HM(ev, s_ev), HM(it, s_itev)];
   },
-});
+};
+dash.calc('k_ev', K_EV);
 
-dash.calc('k_gc', {
+const K_GC = {
   title: 'KPIs das lojas Grand Cru, Itaú GC, Clube e Confraria',
   description: 'Itaú Shop Grand Cru: pedidos itau_payment da loja GrandCru (ver itgc), receita total = faturada + reembolso Itaú do cupom. E-commerce Grand Cru: Ecomm GC + Concierge com o cupom Itaú (ver gce), receita total = faturada + R$ 200 por pedido Itaú; ticket e preço médio sobre a receita total. Confraria: só assinatura de vinho (com plano, sem os planos de crédito Grand 200/250/500), sem a compra da assinatura; meta rev_vinho_plan, meta de pedidos active_vinho_plan, pedidos = pedidos distintos de cf_ord (base). Demais: itens pagos (is_flash_paid) por canal; no Clube Evino, sem a compra da assinatura (status signature_created); receita = price_to_pay + frete (sem crédito de loja); garrafas = itens das linhas de garrafa; meta = soma da meta diária no período; em Hoje, a meta vai só até a hora atual (soma da meta hora a hora da série do canal; a hora corrente entra pela fração de minutos já passados) e a do dia inteiro fica em meta_dia.',
   inputs: ['gc_kpi', 'gc_yoy', 'gce', 'cl_ped', 'cf_ord', 'ev_ped', 'm_gc', 'm_itgc', 'm_cl', 'm_cf', 'itgc', 's_gc', 's_cl', 's_cf', 's_itgc'],
@@ -611,7 +612,18 @@ dash.calc('k_gc', {
       return { bu: b.bu, rec, meta: meta || null, ating: meta ? rec / meta : null, rec_yoy: yo || null, yoy: yo ? rec / yo - 1 : null, pedidos: ped, meta_pedidos: mped || null, ticket: ped ? rec / ped : null, vol, pm: vol ? rec / vol : null, desc_pct: S(k, 'bruto') ? S(k, 'desc') / S(k, 'bruto') : null };
     })(), b), SR[b.bu]));
   },
-});
+};
+dash.calc('k_gc', K_GC);
+
+/* Mês até ontem (usado em Hoje): as mesmas contas de k_ev e k_gc, com as fontes "_m" (dia 1 do mês até ontem, só pagos); sem ano anterior e sem a meta hora a hora. */
+const MES_IN = { ev_kpi: 'ev_kpi_m', ev_tv: 'ev_tv_m', ev_ped: 'ev_ped_m', itev_kpi: 'itev_kpi_m', itev_ped: 'itev_ped_m', gc_kpi: 'gc_kpi_m', gce: 'gce_m', cl_ped: 'cl_ped_m', cf_ord: 'cf_ord_m', itgc: 'itgc_m' };
+const SEM = (i) => /_yoy$|^s_/.test(i);
+[['k_ev_m', K_EV], ['k_gc_m', K_GC]].forEach(([id, def]) => dash.calc(id, {
+  title: def.title + ' (mês até ontem)',
+  description: 'Mesmas contas de ' + id.slice(0, 4) + ' sobre o período do dia 1 do mês até ontem (pedidos pagos); sem ano anterior e sem meta hora a hora. Somado à receita de Hoje, dá a receita do mês até a última atualização.',
+  inputs: def.inputs.filter((i) => !SEM(i)).map((i) => MES_IN[i] || i),
+  fn: (...v) => { let j = 0; return def.fn(...def.inputs.map((i) => (SEM(i) ? [] : v[j++]))); },
+}));
 
 dash.calc('grupo', {
   title: 'Visão consolidada do grupo',

@@ -6,7 +6,7 @@
  */
 (function () {
   'use strict';
-  var V = '4';
+  var V = '5';
   var S = { datasets: {}, params: { periodo: 'mtd' }, loaders: {}, calcs: {}, draws: {}, listeners: [], state: {}, memo: {}, ver: 0, t0: Date.now() };
   window.__dash = S; // para inspeção no console
 
