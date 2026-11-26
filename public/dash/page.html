@@ -25,6 +25,11 @@
 .sop-sec { display: flex; flex-direction: column; gap: 16px; padding: 18px; border-radius: 14px; border: 1px solid var(--color-border-line); border-top: 4px solid var(--brand); background: linear-gradient(180deg, color-mix(in srgb, var(--brand) 5%, transparent), transparent 140px); scroll-margin-top: 12px; }
 .sop-sec-h { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
 .sop-sec-h .sop-note { flex-basis: 100%; }
+.sop-links { font-size: 11px; font-style: italic; color: var(--color-fg-muted); line-height: 1.5; padding: 10px 12px; border: 1px dashed var(--color-border-line); border-radius: 10px; }
+.sop-links p { margin: 0 0 4px; font-weight: 600; }
+.sop-links ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 2px 18px; }
+.sop-links a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+.sop-links a:hover { color: var(--color-fg); }
 .sop-tag { font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--color-fg-muted); }
 .sop-grp { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
 .sop-card { background: var(--color-panel); border: 1px solid var(--color-border-line); border-top: 4px solid var(--brand); border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
@@ -240,6 +245,7 @@
           <tbody data-draw="tb" data-cols="nome:name,rec:k,garrafas:int,cm2_pct:pct" data-top="12"></tbody>
         </table></div></div>
     </div>
+    <div class="sop-links"><p>Links importantes canal: E-commerce Evino</p><ul><li><a href="https://ev-warroom.vercel.app/#tab-hoje" target="_blank" rel="noopener">vercel war room</a></li><li><a href="https://evino.looker.com/dashboards/2065" target="_blank" rel="noopener">dash de CRO</a></li><li><a href="https://ads-dash-nine.vercel.app/act_775254035944122" target="_blank" rel="noopener">dash de Meta</a></li><li><a href="https://evino.looker.com/dashboards/2151" target="_blank" rel="noopener">acompanhamento diário de CRM</a></li><li><a href="https://evino.looker.com/dashboards/2510" target="_blank" rel="noopener">alocação e resultado de disparos</a></li><li><a href="https://script.google.com/a/macros/vissimo.com.br/s/AKfycbyxhBGeJgI3ep740BVLTZnx_o4H3A5pUV-FY8MsHNYv6uOhfZh3fzR2yN00LpDjK6p8Cw/exec" target="_blank" rel="noopener">plano de vendas do mês</a></li><li><a href="https://script.google.com/a/macros/vissimo.com.br/s/AKfycbz_YEdE1MAifz9DoXSSq9p4M87V2H8O-3hZJgbzU6_wxmIolpim12wwBz-JCKNqucklMw/exec" target="_blank" rel="noopener">análise da alocação</a></li><li><a href="https://evino.looker.com/dashboards/2371" target="_blank" rel="noopener">dash acompanhamento portfólio</a></li><li><a href="https://evino.looker.com/dashboards/2497" target="_blank" rel="noopener">dash acompanhamento frete</a></li></ul></div>
   </section>
 
   <!-- 3 · CLUBE EVINO -->
@@ -280,6 +286,7 @@
         <tbody data-draw="tb" data-filter="tipo=novo" data-cols="plano:t,pedidos:int,meta_pedidos:int,ating_pedidos:apct,rec:brl,ticket:brl2,pmv:brl2"></tbody>
       </table></div>
     </div>
+    <div class="sop-links"><p>Links importantes canal: Clube Evino</p><ul><li>Nenhum link cadastrado ainda.</li></ul></div>
   </section>
 
   <!-- 4 · ITAÚ SHOP EVINO -->
@@ -326,6 +333,7 @@
           <tbody data-draw="tb" data-cols="nome:name,rec:k,frete:k,qtd:int,single_pct:pct,cm2pos_pct:pct"></tbody>
         </table></div></div>
     </div>
+    <div class="sop-links"><p>Links importantes canal: Itaú Shop Evino</p><ul><li><a href="https://evino.looker.com/dashboards/2418" target="_blank" rel="noopener">Looker de acompanhamento resultados</a></li></ul></div>
   </section>
 
   <!-- 5 · E-COMMERCE GRAND CRU -->
@@ -385,6 +393,7 @@
           <tbody data-draw="tb" data-cols="nome:name,rec:k,qtd:int,estoque:int"></tbody>
         </table></div></div>
     </div>
+    <div class="sop-links"><p>Links importantes canal: E-commerce Grand Cru</p><ul><li><a href="https://docs.google.com/spreadsheets/d/1eI7QBhzrp8EfKYbB1Qaq1fy5U77QLIhl7VcJ_iCSCK4/edit?gid=1275489311#gid=1275489311" target="_blank" rel="noopener">Monitoramento geral GC</a></li><li><a href="https://evino.looker.com/dashboards/2411" target="_blank" rel="noopener">Daily KPIs Ecomm GC</a></li><li><a href="https://claude.ai/artifact/1X2C3pyndECXYuWSJfiNha?sk=SotCdBRAJzdnrop-f77Ydw" target="_blank" rel="noopener">Artifact Ecomm GC + cupom Itau</a></li><li><a href="https://ads-dash-nine.vercel.app/act_1020013451372159" target="_blank" rel="noopener">Dash de Growth GC</a></li></ul></div>
   </section>
 
   <!-- 6 · CONFRARIA -->
@@ -425,6 +434,7 @@
         <tbody data-draw="tb" data-filter="tipo=novo" data-cols="plano:t,pedidos:int,meta_pedidos:int,ating_pedidos:apct,rec:brl,rec_mes:brl,meta_rec_mes:brl,ating_rec_mes:apct,ticket:brl2,pmv:brl2"></tbody>
       </table></div>
     </div>
+    <div class="sop-links"><p>Links importantes canal: Confraria</p><ul><li><a href="https://docs.google.com/spreadsheets/d/1eI7QBhzrp8EfKYbB1Qaq1fy5U77QLIhl7VcJ_iCSCK4/edit?gid=1275489311#gid=1275489311" target="_blank" rel="noopener">Monitoramento geral GC</a></li><li><a href="https://claude.ai/artifact/5cxpYWXX5R52wYQqELZQ89?sk=x9dOULMOYMPUDx2bDCru9Q" target="_blank" rel="noopener">Renovação cohorts</a></li><li><a href="https://claude.ai/artifact/U28as4umFWcCsjGvqPueT2?sk=dSiAGcRnW5dfw1WaAg-1Tw" target="_blank" rel="noopener">Acompanhamento geral</a></li></ul></div>
   </section>
 
   <!-- 7 · ITAÚ SHOP GRAND CRU -->
@@ -472,6 +482,7 @@
         <div class="sop-chart" data-draw="acum" data-source="s_itgc" role="img" aria-label="Receita acumulada do Itaú Shop Grand Cru contra a meta acumulada"></div>
       </div>
     </div>
+    <div class="sop-links"><p>Links importantes canal: Itaú Shop Grand Cru</p><ul><li><a href="https://docs.google.com/spreadsheets/d/1eI7QBhzrp8EfKYbB1Qaq1fy5U77QLIhl7VcJ_iCSCK4/edit?gid=1275489311#gid=1275489311" target="_blank" rel="noopener">Monitoramento geral GC</a></li></ul></div>
   </section>
 
   <details id="definicoes">
